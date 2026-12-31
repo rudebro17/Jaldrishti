@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: jaldrishti-ml
+    runtime: python
+    rootDir: services/ml
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.9
+      - key: MODEL_VERSION
+        value: physics-v1
+      - key: FIREBASE_DATABASE_URL
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: TICK_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

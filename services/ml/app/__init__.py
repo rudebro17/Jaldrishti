@@ -1,0 +1,1 @@
+"""JalDrishti FastAPI microservice package."""

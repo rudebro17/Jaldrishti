@@ -5,3 +5,4 @@ export * from './DemoPanel.js';
 export * from './HealthScoreCard.js';
 export * from './SpeciesConfirmDialog.js';
 export * from './SpeciesAdminDrawer.js';
+export * from './PredictSection.js';

@@ -24,6 +24,7 @@ import {
   AmmoniaCard,
   DemoPanel,
   HealthScoreCard,
+  PredictSection,
   SensorCard,
 } from '../components/dashboard/index.js';
 import { computeTrend, type SensorHistoryPoint } from '../hooks/useSensors.js';
@@ -285,7 +286,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         )}
       </section>
 
-      {/* Band 2: PREDICT (Honest empty state until Stage 7 ML service) */}
+      {/* Band 2: PREDICT */}
       <section aria-labelledby="band-predict" className="flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
           <h2
@@ -297,10 +298,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <ProvenanceBadge kind="ESTIMATED" />
         </div>
 
-        <EmptyState
-          title="No forecast or ML prediction yet"
-          description="1–3h DO forecasts and ML anomaly flags will populate here once the ML microservice is connected."
-        />
+        <PredictSection ml={ml} doHistory={doSeries} species={species} nowMs={nowMs} />
       </section>
 
       {/* Band 3: ACT (Honest empty state until Stage 6 relay/rule integration) */}

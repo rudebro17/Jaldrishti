@@ -9,12 +9,14 @@ import {
 } from './components/dashboard/index.js';
 import { DashboardPage } from './routes/DashboardPage.js';
 import { ControlPage } from './routes/ControlPage.js';
+import { FeedPage } from './routes/FeedPage.js';
 import { UnbuiltRoutePage } from './routes/UnbuiltRoutePage.js';
 import { KitPage } from './routes/KitPage.js';
 import { LoginPage } from './routes/LoginPage.js';
 import {
   deriveSpeciesSyncState,
   useDeviceStatus,
+  useFeedLogs,
   useNode,
   useRelays,
   useSensors,
@@ -65,6 +67,10 @@ export const AppRoutes: React.FC = () => {
     loading: relaysLoading,
     error: relaysError,
   } = useRelays(db, nodeId);
+  const { logs: feedLogs, loading: feedLoading, error: feedError } = useFeedLogs(
+    firestore,
+    nodeId,
+  );
 
   const syncState = deriveSpeciesSyncState(pendingVersion, status?.config_version);
 
@@ -199,9 +205,22 @@ export const AppRoutes: React.FC = () => {
         <Route
           path="/feed"
           element={
-            <UnbuiltRoutePage
-              title="Feed Logger"
-              description="Not built yet. Feed entry form, live TAN preview, and feed history will be wired here in a later stage."
+            <FeedPage
+              nodeId={nodeId}
+              firestore={firestore}
+              rtdb={db}
+              userRole={session?.role ?? null}
+              userEmail={session?.user.email ?? null}
+              defaultVolumeL={meta?.tank_volume_l ?? 500}
+              species={activeSpecies ?? SEEDED_SPECIES[0]!}
+              sensors={sensors}
+              logs={feedLogs}
+              logsLoading={feedLoading}
+              logsError={feedError}
+              control={control}
+              relayState={relayState}
+              isDeviceOffline={health.isOffline}
+              nowMs={nowMs}
             />
           }
         />

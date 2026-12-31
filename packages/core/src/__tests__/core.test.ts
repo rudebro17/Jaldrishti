@@ -8,6 +8,7 @@ import {
   calculateNh3MgL,
   calculatePKa,
   classifyNh3Risk,
+  estimateAmmoniaFromFeed24h,
   getFallbackTanRetention,
   isValidDoMgL,
   isValidPh,
@@ -45,6 +46,16 @@ interface ChemistryVectors {
     expected_daily_tan_kg: number;
     expected_delta_tan_mg_l: number;
   }>;
+  retention_vectors: Array<{
+    label: string;
+    delta_tan_24h_mg_l: number;
+    temp_c: number;
+    ph: number;
+    do_mg_l: number;
+    expected_retention: number | null;
+    expected_tan_est_mg_l: number | null;
+    expected_nh3_est_mg_l: number | null;
+  }>;
 }
 
 const repoRoot = resolve(import.meta.dirname, '../../../..');
@@ -74,6 +85,36 @@ describe('chemistry (CONTRACT section 7)', () => {
         expected_delta_tan_mg_l,
         10,
       );
+    },
+  );
+
+  it.each(chemistryVectors.retention_vectors)(
+    'matches shared retention vector for $label',
+    ({
+      delta_tan_24h_mg_l,
+      temp_c,
+      ph,
+      do_mg_l,
+      expected_retention,
+      expected_tan_est_mg_l,
+      expected_nh3_est_mg_l,
+    }) => {
+      const res = estimateAmmoniaFromFeed24h({
+        deltaTan24hMgL: delta_tan_24h_mg_l,
+        tempC: temp_c,
+        ph,
+        doMgL: do_mg_l,
+        thresholds: { nh3_caution: 0.02, nh3_max: 0.05, nh3_lethal: 0.2 },
+      });
+      if (expected_retention === null) {
+        expect(res.riskLevel).toBe('unknown');
+        expect(res.tanEstMgL).toBeNull();
+        expect(res.nh3EstMgL).toBeNull();
+      } else {
+        expect(res.retentionFactor).toBeCloseTo(expected_retention, 6);
+        expect(res.tanEstMgL!).toBeCloseTo(expected_tan_est_mg_l!, 6);
+        expect(res.nh3EstMgL!).toBeCloseTo(expected_nh3_est_mg_l!, 6);
+      }
     },
   );
 

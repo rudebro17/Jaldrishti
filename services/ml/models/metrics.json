@@ -1,0 +1,27 @@
+{
+  "label": "SYNTHETIC",
+  "model_version": "rf-v1",
+  "seed": 42,
+  "train_rows": 1920,
+  "test_rows": 480,
+  "train_episodes": 64,
+  "test_episodes": 16,
+  "rf_tan_mae": 0.07856,
+  "rf_tan_rmse": 0.1109,
+  "rf_nh3_mae": 0.002362,
+  "heuristic_tan_mae": 0.3536,
+  "heuristic_nh3_mae": 0.020619,
+  "forecaster_backtest": {
+    "label": "SYNTHETIC",
+    "episodes_evaluated": 20,
+    "forecaster_mae_1h": 0.2091,
+    "forecaster_mae_3h": 0.4599,
+    "persistence_mae_1h": 0.7871,
+    "persistence_mae_3h": 1.6568,
+    "missed_crashes": 0,
+    "false_alarms": 0,
+    "mean_warning_lead_min": 74.5
+  },
+  "sha256": "d5cabaf75e6af94e6e726daa90d17ffdc7fd823cb0c0d717a1a71e954310fa27",
+  "zambrano_notes": "Inspected SmartSystems-UniAndes/FishFarming: no LICENSE file; On-Site Measurements.xlsx lacks feed_grams/hours_since_feed/delta_do_1h, so not merged into 7-feature RF."
+}

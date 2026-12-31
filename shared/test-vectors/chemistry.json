@@ -33,6 +33,46 @@
       "tank_volume_l": 500,
       "expected_daily_tan_kg": 0.000736,
       "expected_delta_tan_mg_l": 1.472
+    },
+    {
+      "label": "2000g (2kg) feed, 40% protein, 10000L tank (worked example 73.6 g TAN)",
+      "feed_grams": 2000,
+      "protein_pct": 40,
+      "tank_volume_l": 10000,
+      "expected_daily_tan_kg": 0.0736,
+      "expected_delta_tan_mg_l": 7.36
+    }
+  ],
+  "retention_vectors": [
+    {
+      "label": "20g/500L, DO 6.0 (retention 0.20), 30C, pH 8.0",
+      "delta_tan_24h_mg_l": 1.472,
+      "temp_c": 30,
+      "ph": 8.0,
+      "do_mg_l": 6.0,
+      "expected_retention": 0.2,
+      "expected_tan_est_mg_l": 0.2944,
+      "expected_nh3_est_mg_l": 0.02187963196325705
+    },
+    {
+      "label": "20g/500L, DO 2.5 (retention 0.80), 30C, pH 8.0",
+      "delta_tan_24h_mg_l": 1.472,
+      "temp_c": 30,
+      "ph": 8.0,
+      "do_mg_l": 2.5,
+      "expected_retention": 0.8,
+      "expected_tan_est_mg_l": 1.1776,
+      "expected_nh3_est_mg_l": 0.0875185278530282
+    },
+    {
+      "label": "No feed (0 g) -> unknown",
+      "delta_tan_24h_mg_l": 0,
+      "temp_c": 28,
+      "ph": 7.5,
+      "do_mg_l": 6.0,
+      "expected_retention": null,
+      "expected_tan_est_mg_l": null,
+      "expected_nh3_est_mg_l": null
     }
   ]
 }
