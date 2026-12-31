@@ -16,8 +16,9 @@ import {
   VolumeX,
   Waves,
 } from 'lucide-react';
-import type { DeviceStatus, SpeciesProfile } from '@jaldrishti/core';
+import type { DeviceStatus, SpeciesProfile, UserRole } from '@jaldrishti/core';
 import { BrandLogo, StatusChip, type StatusTone } from '../kit/index.js';
+import type { DeviceHealthSummary } from '../../hooks/useDeviceStatus.js';
 
 export interface NavItem {
   to: string;
@@ -53,7 +54,10 @@ export interface AppShellProps {
   selectedSpeciesId: string;
   onSelectSpecies: (id: string) => void;
   deviceStatus?: DeviceStatus | null;
+  health?: DeviceHealthSummary;
   nowMs?: number;
+  userRole?: UserRole | null;
+  isSignedIn?: boolean;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   soundMuted: boolean;
@@ -87,7 +91,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   selectedSpeciesId,
   onSelectSpecies,
   deviceStatus = null,
+  health: healthProp,
   nowMs,
+  userRole = null,
+  isSignedIn = false,
   theme,
   onToggleTheme,
   soundMuted,
@@ -95,7 +102,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   unreadAlerts = 0,
 }) => {
   const navigate = useNavigate();
-  const health = deriveHealthChip(deviceStatus, nowMs);
+  const health = healthProp ?? deriveHealthChip(deviceStatus, nowMs);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -195,6 +202,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </span>
               )}
             </button>
+
+            <NavLink
+              to="/login"
+              className="ui-transition inline-flex h-8 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]"
+            >
+              {isSignedIn ? (userRole ?? 'signed in') : 'Sign in'}
+            </NavLink>
           </div>
         </div>
       </header>

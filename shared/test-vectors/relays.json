@@ -1,0 +1,114 @@
+{
+  "description": "Multi-step time sequences for evaluateRelays() — C++ firmware parity specification.",
+  "config": {
+    "version": 1,
+    "species_id": "tilapia",
+    "thresholds": {
+      "temp_min": 25.0,
+      "temp_max": 30.0,
+      "temp_hyst": 1.5,
+      "ph_min": 6.5,
+      "ph_max": 8.5,
+      "do_min": 4.5,
+      "do_ideal_max": 6.0,
+      "do_crit": 2.0,
+      "do_hyst": 1.0,
+      "tds_max": 800,
+      "nh3_caution": 0.02,
+      "nh3_max": 0.05,
+      "nh3_lethal": 0.2
+    },
+    "cooldowns": {
+      "heater_min_s": 300,
+      "air_pump_min_s": 300,
+      "ml_latch_min_s": 900,
+      "heater_guard_s": 1800
+    },
+    "schedules": {
+      "grow_light_on": "06:00",
+      "grow_light_off": "18:00",
+      "feed_pause_s": 900,
+      "post_feed_aeration_s": 2700
+    }
+  },
+  "sequences": [
+    {
+      "name": "do_jitter_no_chatter",
+      "steps": [
+        {
+          "t_ms": 1000000,
+          "temp_c": 27.5,
+          "do_mg_l": 4.4,
+          "expected_air_pump": 1,
+          "expected_air_code": "AIR_LOW_DO_ON"
+        },
+        {
+          "t_ms": 1010000,
+          "temp_c": 27.5,
+          "do_mg_l": 4.6,
+          "expected_air_pump": 1,
+          "expected_air_code": "AIR_HOLD"
+        },
+        {
+          "t_ms": 1020000,
+          "temp_c": 27.5,
+          "do_mg_l": 4.4,
+          "expected_air_pump": 1,
+          "expected_air_code": "AIR_LOW_DO_ON"
+        },
+        {
+          "t_ms": 1400000,
+          "temp_c": 27.5,
+          "do_mg_l": 5.5,
+          "expected_air_pump": 0,
+          "expected_air_code": "AIR_TARGET_OFF"
+        }
+      ]
+    },
+    {
+      "name": "critical_do_overrides_cooldown",
+      "steps": [
+        {
+          "t_ms": 1000000,
+          "temp_c": 27.5,
+          "do_mg_l": 5.6,
+          "expected_air_pump": 0,
+          "expected_air_code": "AIR_TARGET_OFF"
+        },
+        {
+          "t_ms": 1030000,
+          "temp_c": 27.5,
+          "do_mg_l": 1.8,
+          "expected_air_pump": 1,
+          "expected_air_code": "AIR_CRITICAL_ON"
+        }
+      ]
+    },
+    {
+      "name": "temp_fault_forces_heater_off",
+      "steps": [
+        {
+          "t_ms": 1000000,
+          "temp_c": 24.0,
+          "do_mg_l": 6.0,
+          "expected_heater": 1,
+          "expected_heater_code": "HEATER_LOW_TEMP_ON"
+        },
+        {
+          "t_ms": 1010000,
+          "temp_c": -127,
+          "do_mg_l": 6.0,
+          "expected_heater": 0,
+          "expected_heater_code": "HEATER_PROBE_FAULT"
+        },
+        {
+          "t_ms": 1020000,
+          "temp_c": 85,
+          "do_mg_l": 6.0,
+          "expected_heater": 0,
+          "expected_heater_code": "HEATER_PROBE_FAULT"
+        }
+      ]
+    }
+  ]
+}

@@ -27,3 +27,4 @@ Record every future schema or architecture change here before editing code.
 | D20 | ADOPTED | UI requires loading, empty, error, and stale states; never show success before confirmation.     |
 | D21 | ADOPTED | Stage 2 web UI uses Tailwind CSS v4 + custom CSS variable tokens (light/dark, WCAG AA >=4.5:1), Space Grotesk + Noto Sans/Devanagari fonts, 150 ms transitions with reduced-motion support, and zero external component libraries. |
 | D22 | ADOPTED | Added RTDB path `sim_control/sim_tank` (operator writes only) so the web app selects simulator scenario/speed without granting write access to `devices/sim_tank/live_sensors` or `status`. |
+| D23 | ADOPTED | Allowed `operator` (in addition to `admin`) to write `devices/{nodeId}/meta/active_species` so species switching can atomically update `meta/active_species` and `active_config`. |

@@ -7,7 +7,11 @@
         ".read": "auth != null && (auth.token.role == 'viewer' || auth.token.role == 'operator' || auth.token.role == 'admin' || (auth.token.role == 'device' && auth.token.node_id == $nodeId))",
         "meta": {
           ".write": "auth != null && auth.token.role == 'admin'",
-          ".validate": "newData.hasChildren(['name', 'mode', 'tank_volume_l', 'active_species', 'data_source']) && (newData.child('mode').val() == 'tank' || newData.child('mode').val() == 'river')"
+          ".validate": "newData.hasChildren(['name', 'mode', 'tank_volume_l', 'active_species', 'data_source']) && (newData.child('mode').val() == 'tank' || newData.child('mode').val() == 'river')",
+          "active_species": {
+            ".write": "auth != null && (auth.token.role == 'operator' || auth.token.role == 'admin')",
+            ".validate": "newData.isString() && newData.val().length > 0"
+          }
         },
         "status": {
           ".write": "auth != null && auth.token.role == 'device' && auth.token.node_id == $nodeId",

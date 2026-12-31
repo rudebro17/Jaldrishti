@@ -54,6 +54,8 @@ describe('RTDB security rules (CONTRACT section 10)', () => {
     await assertFails(
       set(ref(viewerDb, 'devices/sim_tank/control'), { mode: 'AUTO' }),
     );
+    await assertFails(set(ref(viewerDb, 'devices/sim_tank/meta/active_species'), 'rohu_catla'));
+    await assertFails(set(ref(viewerDb, 'devices/sim_tank/active_config'), { version: 2 }));
     await assertFails(
       set(ref(viewerDb, 'sim_control/sim_tank'), {
         scenario: 'do_crash',

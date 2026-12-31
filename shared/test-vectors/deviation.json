@@ -1,0 +1,71 @@
+{
+  "description": "Boundary test vectors for packages/core evaluateParameter(param, value, profile, tdsBaseline).",
+  "profile": {
+    "temp_min": 25.0,
+    "temp_max": 30.0,
+    "temp_hyst": 1.5,
+    "ph_min": 6.5,
+    "ph_max": 8.5,
+    "do_min": 4.5,
+    "do_ideal_max": 6.0,
+    "do_crit": 2.0,
+    "do_hyst": 1.0,
+    "tds_max": 800,
+    "nh3_caution": 0.02,
+    "nh3_max": 0.05,
+    "nh3_lethal": 0.2
+  },
+  "rohu_nh3_profile": {
+    "temp_min": 24.0,
+    "temp_max": 30.0,
+    "temp_hyst": 1.5,
+    "ph_min": 7.5,
+    "ph_max": 8.5,
+    "do_min": 5.0,
+    "do_ideal_max": 7.5,
+    "do_crit": 3.0,
+    "do_hyst": 1.0,
+    "tds_max": 600,
+    "nh3_caution": 0.02,
+    "nh3_max": 0.02,
+    "nh3_lethal": 0.2
+  },
+  "tds_baseline": 320,
+  "cases": [
+    { "label": "temp null -> UNKNOWN", "param": "temp_c", "value": null, "expected_status": "UNKNOWN" },
+    { "label": "temp -127 -> UNKNOWN", "param": "temp_c", "value": -127, "expected_status": "UNKNOWN" },
+    { "label": "temp 85 -> UNKNOWN", "param": "temp_c", "value": 85, "expected_status": "UNKNOWN" },
+    { "label": "temp at temp_min (25.0) -> OPTIMAL", "param": "temp_c", "value": 25.0, "expected_status": "OPTIMAL", "expected_delta": 0 },
+    { "label": "temp at temp_max (30.0) -> OPTIMAL", "param": "temp_c", "value": 30.0, "expected_status": "OPTIMAL", "expected_delta": 0 },
+    { "label": "temp at temp_max + 1.0 (31.0) -> CAUTION", "param": "temp_c", "value": 31.0, "expected_status": "CAUTION", "expected_delta": 1.0 },
+    { "label": "temp at temp_max + 1.01 (31.01) -> DANGER", "param": "temp_c", "value": 31.01, "expected_status": "DANGER", "expected_delta": 1.01 },
+    { "label": "temp at temp_min - 1.0 (24.0) -> CAUTION", "param": "temp_c", "value": 24.0, "expected_status": "CAUTION", "expected_delta": -1.0 },
+    { "label": "temp at temp_min - 1.01 (23.99) -> DANGER", "param": "temp_c", "value": 23.99, "expected_status": "DANGER", "expected_delta": -1.01 },
+
+    { "label": "do null -> UNKNOWN", "param": "do_mg_l", "value": null, "expected_status": "UNKNOWN" },
+    { "label": "do at do_min (4.5) -> OPTIMAL", "param": "do_mg_l", "value": 4.5, "expected_status": "OPTIMAL", "expected_delta": 0 },
+    { "label": "do at do_min - 0.5 (4.0) -> CAUTION", "param": "do_mg_l", "value": 4.0, "expected_status": "CAUTION", "expected_delta": -0.5 },
+    { "label": "do at do_min - 0.51 (3.99) -> DANGER", "param": "do_mg_l", "value": 3.99, "expected_status": "DANGER", "expected_delta": -0.51 },
+    { "label": "do at do_crit (2.0) -> CRITICAL", "param": "do_mg_l", "value": 2.0, "expected_status": "CRITICAL", "expected_delta": -2.5 },
+
+    { "label": "ph null -> UNKNOWN", "param": "ph", "value": null, "expected_status": "UNKNOWN" },
+    { "label": "ph at ph_min (6.5) -> OPTIMAL", "param": "ph", "value": 6.5, "expected_status": "OPTIMAL", "expected_delta": 0 },
+    { "label": "ph at ph_max (8.5) -> OPTIMAL", "param": "ph", "value": 8.5, "expected_status": "OPTIMAL", "expected_delta": 0 },
+    { "label": "ph at ph_max + 0.4 (8.9) -> CAUTION", "param": "ph", "value": 8.9, "expected_status": "CAUTION", "expected_delta": 0.4 },
+    { "label": "ph at ph_max + 0.41 (8.91) -> DANGER", "param": "ph", "value": 8.91, "expected_status": "DANGER", "expected_delta": 0.41 },
+
+    { "label": "tds null -> UNKNOWN", "param": "tds_ppm", "value": null, "expected_status": "UNKNOWN" },
+    { "label": "tds 367 (<15% drift, <=800) -> OPTIMAL", "param": "tds_ppm", "value": 367, "expected_status": "OPTIMAL" },
+    { "label": "tds 368 (15% drift) -> CAUTION", "param": "tds_ppm", "value": 368, "expected_status": "CAUTION" },
+    { "label": "tds 400 (25% drift) -> CAUTION", "param": "tds_ppm", "value": 400, "expected_status": "CAUTION" },
+    { "label": "tds 401 (>25% drift) -> DANGER", "param": "tds_ppm", "value": 401, "expected_status": "DANGER" },
+    { "label": "tds 801 (>tds_max, high drift) -> DANGER", "param": "tds_ppm", "value": 801, "expected_status": "DANGER" },
+
+    { "label": "nh3 null -> UNKNOWN", "param": "nh3_mg_l", "value": null, "expected_status": "UNKNOWN" },
+    { "label": "nh3 0.019 -> OPTIMAL", "param": "nh3_mg_l", "value": 0.019, "expected_status": "OPTIMAL" },
+    { "label": "nh3 0.020 on tilapia (nh3_max=0.05) -> CAUTION", "param": "nh3_mg_l", "value": 0.02, "expected_status": "CAUTION" },
+    { "label": "nh3 0.050 on tilapia -> DANGER", "param": "nh3_mg_l", "value": 0.05, "expected_status": "DANGER" },
+    { "label": "nh3 0.200 -> CRITICAL", "param": "nh3_mg_l", "value": 0.2, "expected_status": "CRITICAL" },
+    { "label": "nh3 0.020 on rohu (nh3_max=0.02 wins first) -> DANGER", "param": "nh3_mg_l", "value": 0.02, "use_rohu": true, "expected_status": "DANGER" }
+  ]
+}
