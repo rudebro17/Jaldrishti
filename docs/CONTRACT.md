@@ -11,10 +11,11 @@ Durations: suffix _s. Display and schedules: Asia/Kolkata.
 Relays: logical 1=ON 0=OFF. Pin inversion only in the firmware GPIO function.
 
 2 SENSOR FRAME
-{ temp_c, do_mg_l, ph, tds_ppm, temp_smoothed, do_smoothed, ph_smoothed,
+{ temp_c, do_mg_l, ph, tds_ppm, turbidity_pct (optional), do_sensor_fitted (optional, default true),
+  temp_smoothed, do_smoothed, ph_smoothed,
   updated_at_ms, source: "real"|"simulated" }   invalid probe = null, never 0.
 Smoothing: 5-sample moving average over valid samples; buffer clears on fault.
-Valid limits: temp >0 and <55 and != 85; do 0..18; ph 2..13; tds 0..5000.
+Valid limits: temp >0 and <55 and != 85; do 0..18; ph 2..13; tds 0..5000; turbidity_pct 0..100.
 
 3 RELAY JSON
 { "heater":0, "air_pump":1, "filter_pump":1, "grow_light":0 }
@@ -71,14 +72,14 @@ delta_tan_mg_l = daily_tan_kg * 1e6 / tank_volume_l
 pKa = 0.09018 + 2729.92/(temp_c+273.15)
 f_NH3 = 1/(1+10^(pKa-ph));  nh3_mg_l = tan_mg_l * f_NH3
 Fallback retention of feed TAN (ASSUMPTION): DO>=5: 0.20; 3<=DO<5: 0.45;
-DO<3: 0.80. Missing temp or pH or feed data = "unknown", never "safe".
+DO<3 or do_sensor_fitted==false: 0.80 (upper-bound estimate). Missing temp or pH or feed data = "unknown", never "safe".
 Risk: lethal >= nh3_lethal; danger >= nh3_max; caution >= nh3_caution; else safe.
 
 8 RELAY PRECEDENCE (highest first)
 Heater: invalid temp -> OFF; temp >= temp_max+1 -> OFF; MANUAL (link healthy,
   unexpired); temp < temp_min -> ON; temp >= min(temp_min+temp_hyst,temp_max) ->
   OFF; fresh non-anomalous ML -> may request ON only if temp < temp_max; else hold.
-Air: invalid or suspect DO -> ON; DO <= do_crit or fresh nh3 >= lethal -> ON,
+Air: do_sensor_fitted==false -> ON (reason NO_DO_SENSOR); invalid or suspect DO -> ON; DO <= do_crit or fresh nh3 >= lethal -> ON,
   bypass cooldown; MANUAL; ON if DO < do_min or fresh nh3 >= nh3_max or post-feed
   timer or fresh ML request; OFF only if DO >= do_min+do_hyst and (nh3 unknown or
   < nh3_caution) and no timer and no ML request; else hold.

@@ -73,6 +73,7 @@ export interface AmmoniaEstimate24hInput {
   tempC: number | null | undefined;
   ph: number | null | undefined;
   doMgL: number | null | undefined;
+  doSensorFitted?: boolean;
   thresholds: Pick<Thresholds, 'nh3_caution' | 'nh3_max' | 'nh3_lethal'>;
 }
 
@@ -92,7 +93,7 @@ export interface AmmoniaEstimate24hResult {
 export function estimateAmmoniaFromFeed24h(
   input: AmmoniaEstimate24hInput,
 ): AmmoniaEstimate24hResult {
-  const { deltaTan24hMgL, tempC, ph, doMgL, thresholds } = input;
+  const { deltaTan24hMgL, tempC, ph, doMgL, doSensorFitted = true, thresholds } = input;
   const hasTemp = tempC !== null && tempC !== undefined && Number.isFinite(tempC) && tempC > 0 && tempC < 55 && tempC !== 85;
   const hasPh = ph !== null && ph !== undefined && Number.isFinite(ph) && ph >= 2 && ph <= 13;
 
@@ -111,7 +112,7 @@ export function estimateAmmoniaFromFeed24h(
   }
 
   const hasDo = doMgL !== null && doMgL !== undefined && Number.isFinite(doMgL) && doMgL >= 0 && doMgL <= 18;
-  const retentionFactor = hasDo ? getFallbackTanRetention(doMgL) : 0.45;
+  const retentionFactor = !doSensorFitted ? 0.8 : hasDo ? getFallbackTanRetention(doMgL) : 0.45;
   const tanEstMgL = deltaTan24hMgL * retentionFactor;
   const nh3EstMgL = calculateNh3MgL(tanEstMgL, fNh3!);
 

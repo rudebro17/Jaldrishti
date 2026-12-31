@@ -101,11 +101,30 @@ void test_filter_and_validity() {
 }
 
 void test_hardware_unset_safety_guards() {
-  assert(!is_hardware_configured());
-  assert(!jaldrishti_hw::cloud_can_publish_real());
-  RelayMap rm = {1, 1, 1, 1};
-  assert(!jaldrishti_hw::relays_gpio_write(rm));
-  std::cout << "[PASS] test_hardware_unset_safety_guards" << std::endl;
+  ActiveConfig cfg = tilapia_config();
+  MlLatest ml{};
+  ml.present = false;
+  Control ctrl{};
+  IstClockInput clk{true, 12, 0};
+
+  // 1. No DO sensor fitted -> air_pump ON with NO_DO_SENSOR
+  SensorFrame s{};
+  s.temp_c = {true, 27.0};
+  s.ph = {true, 7.2};
+  s.tds_ppm = {true, 300.0};
+  s.do_mg_l = {false, 0.0};
+  s.do_sensor_fitted = false;
+  auto st = create_initial_controller_state(1000000);
+  auto r1 = evaluate_relays(s, ml, cfg, ctrl, st, 1000000, clk);
+  assert(r1.relays.air_pump == 1);
+  assert(r1.reasons.air_pump.code == "NO_DO_SENSOR");
+
+  // 2. UART timeout / temp -127 fault -> heater OFF, air_pump ON
+  s.temp_c = {false, -127.0};
+  auto r2 = evaluate_relays(s, ml, cfg, ctrl, r1.next_state, 1002000, clk);
+  assert(r2.relays.heater == 0);
+  assert(r2.relays.air_pump == 1);
+  std::cout << "[PASS] test_no_do_and_uart_timeout_and_temp_fault" << std::endl;
 }
 
 void test_shared_relay_vectors() {

@@ -319,7 +319,18 @@ export function evaluateRelays(
   const isCriticalDo = doValid && doVal <= th.do_crit;
   const isLethalNh3 = freshNh3 !== null && freshNh3 >= th.nh3_lethal;
 
-  if (!doValid) {
+  const doSensorFitted = sensors.do_sensor_fitted !== false;
+
+  if (!doSensorFitted) {
+    nextRelays.air_pump = 1;
+    reasons.air_pump = {
+      code: 'NO_DO_SENSOR',
+      text: 'DO sensor not fitted — air pump kept ON',
+    };
+    cooldownOverridden.air_pump = state.relays.air_pump === 0 && !airCooldownOk;
+    if (manualActive && manualCmd?.relays.air_pump === 0) manualOverriddenBySafety.air_pump = true;
+    if (inFailsafe) sources.air_pump = 'FAILSAFE';
+  } else if (!doValid) {
     nextRelays.air_pump = 1;
     reasons.air_pump = {
       code: 'AIR_PROBE_FAULT_ON',

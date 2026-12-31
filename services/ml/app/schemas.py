@@ -36,6 +36,8 @@ class PredictSensors(BaseModel):
     do_mg_l: Optional[float] = None
     ph: Optional[float] = None
     tds_ppm: Optional[float] = None
+    turbidity_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    do_sensor_fitted: Optional[bool] = None
 
 
 class PredictThresholds(BaseModel):

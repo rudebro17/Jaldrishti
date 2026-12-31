@@ -205,7 +205,10 @@ EvaluateRelaysResult evaluate_relays(
   bool critical_do = do_valid && do_val <= th.do_crit;
   bool lethal_nh3 = has_fresh_nh3 && fresh_nh3 >= th.nh3_lethal;
 
-  if (!do_valid) {
+  if (!sensors.do_sensor_fitted) {
+    next_relays.air_pump = 1;
+    reasons.air_pump = {"NO_DO_SENSOR", "DO sensor not fitted — air pump kept ON"};
+  } else if (!do_valid) {
     next_relays.air_pump = 1;
     reasons.air_pump = {"AIR_PROBE_FAULT_ON", "DO probe invalid — forced ON"};
   } else if (critical_do || lethal_nh3) {

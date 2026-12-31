@@ -1,59 +1,45 @@
 #pragma once
 
-/**
- * Hardware configuration — ALL pins, voltages, polarity, and unit mappings
- * are explicitly marked HW_UNSET (-1) until confirmed by the hardware owner.
- *
- * SAFETY RULE: While ANY setting is HW_UNSET, SIMULATE_SENSORS and DRY_RUN
- * MUST remain 1. The build refuses to drive relay GPIOs or publish to tank_1
- * as "real" until all hardware settings are confirmed.
- */
+// Confirmed Hardware Configuration — JalDrishti Dual-ESP32 Architecture
+// 1. ESP32 DevKit WROOM-32 (Sensor Node, no Wi-Fi)
+#define SENSOR_PIN_PH_ADC1        36  // pH 4502C via 10k/15k voltage divider
+#define SENSOR_PIN_TDS_ADC1       39  // TDS analog out
+#define SENSOR_PIN_TDS_PWR        26  // TDS power control GPIO
+#define SENSOR_PIN_TURBIDITY_ADC  15  // Turbidity analog out
+#define SENSOR_PIN_DS18B20        4   // DS18B20 1-Wire temperature
+#define SENSOR_PIN_LCD_SDA        21  // I2C LCD SDA
+#define SENSOR_PIN_LCD_SCL        22  // I2C LCD SCL
+#define SENSOR_PIN_JOY_X          34  // Joystick X (ADC1)
+#define SENSOR_PIN_JOY_Y          35  // Joystick Y (ADC1)
+#define SENSOR_PIN_JOY_SW         27  // Joystick button
+#define SENSOR_PIN_UART_TX        17  // One-way UART TX to C3 (9600 baud)
 
-#define HW_UNSET (-1)
+#ifndef PH_DEMO
+#define PH_DEMO 0
+#endif
 
-// 1. Board selection: HW_UNSET | 1 (ESP32 standalone) | 2 (Arduino + ESP bridge)
-#define HW_BOARD_TYPE HW_UNSET
+// Calibration constants (easy to edit)
+#define PH_SLOPE_DEFAULT          -5.70f
+#define PH_OFFSET_DEFAULT         0.00f
+#define TDS_K_FACTOR_DEFAULT      1.00f
+#define TURBIDITY_DRY_ADC         4095
+#define TURBIDITY_CLEAR_ADC       2500
 
-// 2. Sensor pins (ESP32 ADC1 / OneWire / I2C)
-#define PIN_TEMP_ONEWIRE HW_UNSET
-#define PIN_DO_ADC1      HW_UNSET
-#define PIN_PH_ADC1      HW_UNSET
-#define PIN_TDS_ADC1     HW_UNSET
-#define PIN_I2C_SDA      HW_UNSET
-#define PIN_I2C_SCL      HW_UNSET
+// 2. ESP32-C3 Super Mini (Controller with Wi-Fi + Relays)
+#define C3_PIN_UART_RX            20  // One-way UART RX from WROOM-32 (9600 baud)
+#define C3_UART_BAUD              9600
+#define C3_UART_TIMEOUT_MS        40000UL  // 40 s without valid line = all sensors invalid
 
-// 3. Relay pins (IN1-IN4 mapping)
-#define PIN_RELAY_HEATER      HW_UNSET
-#define PIN_RELAY_AIR_PUMP    HW_UNSET
-#define PIN_RELAY_FILTER_PUMP HW_UNSET
-#define PIN_RELAY_GROW_LIGHT  HW_UNSET
+// Active-LOW Relay GPIOs (inversion happens ONLY in relays_write_gpio)
+#define RELAY_ACTIVE_LOW          1
+#define RELAY_PIN_GROW_LIGHT      3
+#define RELAY_PIN_FILTER_PUMP     4
+#define RELAY_PIN_HEATER          5
+#define RELAY_PIN_AIR_PUMP        10
 
-// 4. Relay polarity: HW_UNSET | 1 (Active-LOW) | 0 (Active-HIGH)
-#define RELAY_ACTIVE_LOW HW_UNSET
+// DO sensor is NOT fitted on tank_1 hardware
+#define DO_SENSOR_FITTED          0
 
-// 5. Decision D18: meaning of reading 62 in bench array [28.4, 62, 7.1, 450]
-// HW_UNSET | 1 (mg/L * 10) | 2 (% saturation)
-#define DO_BENCH_UNIT_MODE HW_UNSET
-
-inline bool is_hardware_configured() {
-  return HW_BOARD_TYPE != HW_UNSET &&
-         PIN_TEMP_ONEWIRE != HW_UNSET &&
-         PIN_DO_ADC1 != HW_UNSET &&
-         PIN_PH_ADC1 != HW_UNSET &&
-         PIN_TDS_ADC1 != HW_UNSET &&
-         PIN_RELAY_HEATER != HW_UNSET &&
-         PIN_RELAY_AIR_PUMP != HW_UNSET &&
-         PIN_RELAY_FILTER_PUMP != HW_UNSET &&
-         PIN_RELAY_GROW_LIGHT != HW_UNSET &&
-         RELAY_ACTIVE_LOW != HW_UNSET &&
-         DO_BENCH_UNIT_MODE != HW_UNSET;
-}
-
-#if (HW_BOARD_TYPE == HW_UNSET) || (PIN_RELAY_HEATER == HW_UNSET) || (RELAY_ACTIVE_LOW == HW_UNSET)
-  #if !defined(SIMULATE_SENSORS) || (SIMULATE_SENSORS != 1)
-    #error "SIMULATE_SENSORS must be 1 while hardware_config.h has HW_UNSET values."
-  #endif
-  #if !defined(DRY_RUN) || (DRY_RUN != 1)
-    #error "DRY_RUN must be 1 while hardware_config.h has HW_UNSET values."
-  #endif
+#ifndef DRY_RUN
+#define DRY_RUN 1
 #endif

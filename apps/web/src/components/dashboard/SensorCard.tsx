@@ -24,6 +24,7 @@ export interface SensorCardProps {
   updatedAgo: string;
   provenance?: ProvenanceKind;
   infoBody: string;
+  notFittedLabel?: string;
 }
 
 const TrendIcon: React.FC<{ trend: TrendDirection }> = ({ trend }) => {
@@ -56,6 +57,7 @@ export const SensorCard: React.FC<SensorCardProps> = ({
   updatedAgo,
   provenance,
   infoBody,
+  notFittedLabel,
 }) => {
   const span = Math.max(max - min, 0.0001);
   const clampPct = (v: number) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
@@ -108,6 +110,10 @@ export const SensorCard: React.FC<SensorCardProps> = ({
               </span>
             )}
           </div>
+        ) : notFittedLabel ? (
+          <span className="font-display text-sm font-semibold text-[var(--text-secondary)]">
+            {notFittedLabel}
+          </span>
         ) : (
           <span className="font-display text-lg font-bold text-[var(--status-critical-fg)]">
             Check probe

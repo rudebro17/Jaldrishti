@@ -118,11 +118,14 @@ export const FeedPage: React.FC<FeedPageProps> = ({
   const total24hDeltaTan = logs24h.reduce((acc, l) => acc + l.delta_tan_mg_l, 0);
   const avgProtein24h = logs24h[0]?.protein_pct ?? 40;
 
+  const doSensorFitted = sensors?.do_sensor_fitted !== false;
+
   const est24h = estimateAmmoniaFromFeed24h({
     deltaTan24hMgL: total24hDeltaTan,
     tempC: effTemp,
     ph: effPh,
     doMgL: effDo,
+    doSensorFitted,
     thresholds: species,
   });
 

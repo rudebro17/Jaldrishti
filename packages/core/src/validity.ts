@@ -4,6 +4,7 @@
  * - do_mg_l: 0..18 inclusive
  * - ph: 2..13 inclusive
  * - tds_ppm: 0..5000 inclusive
+ * - turbidity_pct: 0..100 inclusive
  *
  * Invalid probe readings are represented as null, never 0.
  */
@@ -13,6 +14,7 @@ export const VALID_LIMITS = {
   do_mg_l: { min: 0, max: 18 },
   ph: { min: 2, max: 13 },
   tds_ppm: { min: 0, max: 5000 },
+  turbidity_pct: { min: 0, max: 100 },
 } as const;
 
 export type SensorKey = keyof typeof VALID_LIMITS;
@@ -54,6 +56,15 @@ export function isValidTdsPpm(value: unknown): value is number {
   );
 }
 
+export function isValidTurbidityPct(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= VALID_LIMITS.turbidity_pct.min &&
+    value <= VALID_LIMITS.turbidity_pct.max
+  );
+}
+
 export function isValidSensorValue(sensor: SensorKey, value: unknown): value is number {
   switch (sensor) {
     case 'temp_c':
@@ -64,6 +75,8 @@ export function isValidSensorValue(sensor: SensorKey, value: unknown): value is 
       return isValidPh(value);
     case 'tds_ppm':
       return isValidTdsPpm(value);
+    case 'turbidity_pct':
+      return isValidTurbidityPct(value);
   }
 }
 

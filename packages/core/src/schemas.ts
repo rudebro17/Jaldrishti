@@ -29,6 +29,8 @@ export const SensorFrameSchema = z.object({
   do_mg_l: z.number().finite().nullable(),
   ph: z.number().finite().nullable(),
   tds_ppm: z.number().finite().nullable(),
+  turbidity_pct: z.number().finite().min(0).max(100).nullable().optional(),
+  do_sensor_fitted: z.boolean().optional(),
   temp_smoothed: z.number().finite().nullable(),
   do_smoothed: z.number().finite().nullable(),
   ph_smoothed: z.number().finite().nullable(),

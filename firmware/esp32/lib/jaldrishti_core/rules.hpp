@@ -72,6 +72,8 @@ struct SensorFrame {
   NullableDouble do_mg_l;
   NullableDouble ph;
   NullableDouble tds_ppm;
+  NullableDouble turbidity_pct{false, 0.0};
+  bool do_sensor_fitted = true;
   NullableDouble temp_smoothed;
   NullableDouble do_smoothed;
   NullableDouble ph_smoothed;

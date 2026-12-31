@@ -115,7 +115,11 @@ def compute_physics_baseline(
         f_nh3 = calculate_f_nh3(temp, ph)  # type: ignore[arg-type]
         if req.feed_24h_g > 0:
             delta_tan = calculate_delta_tan_mg_l(req.feed_24h_g, req.protein_pct, req.tank_volume_L)
-            retention = get_fallback_tan_retention(do) if is_valid_do_mg_l(do) else 0.45  # type: ignore[arg-type]
+            do_fitted = req.sensors.do_sensor_fitted is not False
+            if not do_fitted:
+                retention = 0.80
+            else:
+                retention = get_fallback_tan_retention(do) if is_valid_do_mg_l(do) else 0.45  # type: ignore[arg-type]
             tan_est = delta_tan * retention
             nh3_est = calculate_nh3_mg_l(tan_est, f_nh3)
 
