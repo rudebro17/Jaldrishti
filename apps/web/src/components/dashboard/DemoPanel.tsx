@@ -6,6 +6,7 @@ import { ErrorState } from '../kit/ErrorState.js';
 import { ProvenanceBadge } from '../kit/ProvenanceBadge.js';
 import { StatusChip } from '../kit/StatusChip.js';
 import { writeSimControl, type SimControl } from '../../lib/firebase/rtdb.js';
+import { DemoDirector } from './DemoDirector.js';
 
 const SCENARIO_OPTIONS: ReadonlyArray<{ value: SimControl['scenario']; label: string }> = [
   { value: 'normal', label: 'Normal (healthy tank)' },
@@ -104,6 +105,8 @@ export const DemoPanel: React.FC<DemoPanelProps> = ({ db, operatorEmail }) => {
             <StatusChip tone="optimal" label={`Applied: ${confirmedScenario}`} />
           </div>
         )}
+
+        <DemoDirector db={db} operatorEmail={operatorEmail} />
       </div>
     </Card>
   );
