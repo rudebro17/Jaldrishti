@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Builds and outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+serviceAccountKey*.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+secrets/
+credentials/
+
+# Firmware secrets
+firmware/esp32/secrets.h
+firmware/esp32/include/secrets.h
+platformio.local.ini
+
+# Python / ML service
+services/ml/.venv/
+services/ml/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Firebase local cache / logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+database-debug.log
+ui-debug.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

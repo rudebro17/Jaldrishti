@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #efece5;
+  --border-subtle: #dcd6ca;
+  --border-strong: #9c9486;
+
+  --text-primary: #161b1a;
+  --text-secondary: #4b5553;
+
+  --brand-primary: #0b6e6e;
+  --brand-primary-hover: #085757;
+  --brand-primary-fg: #ffffff;
+  --brand-subtle: #e2f1f0;
+  --brand-subtle-fg: #085757;
+
+  /* Status tokens — used ONLY for status */
+  --status-optimal-fg: #14532d;
+  --status-optimal-bg: #e7f6ec;
+  --status-optimal-border: #86efac;
+
+  --status-caution-fg: #78350f;
+  --status-caution-bg: #fef3c7;
+  --status-caution-border: #fcd34d;
+
+  --status-danger-fg: #9a3412;
+  --status-danger-bg: #ffedd5;
+  --status-danger-border: #fdba74;
+
+  --status-critical-fg: #991b1b;
+  --status-critical-bg: #fee2e2;
+  --status-critical-border: #fca5a5;
+
+  --status-offline-fg: #374151;
+  --status-offline-bg: #e5e7eb;
+  --status-offline-border: #9ca3af;
+
+  --font-display: 'Space Grotesk', 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-ui: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --transition-fast: 150ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #0f1413;
+  --bg-surface: #171e1d;
+  --bg-surface-muted: #202927;
+  --border-subtle: #2d3836;
+  --border-strong: #536360;
+
+  --text-primary: #f2f5f4;
+  --text-secondary: #b2bfbc;
+
+  --brand-primary: #2dd4bf;
+  --brand-primary-hover: #5eead4;
+  --brand-primary-fg: #0a1d1b;
+  --brand-subtle: #132d2b;
+  --brand-subtle-fg: #5eead4;
+
+  /* Status tokens — used ONLY for status */
+  --status-optimal-fg: #86efac;
+  --status-optimal-bg: #12291b;
+  --status-optimal-border: #22543d;
+
+  --status-caution-fg: #fde68a;
+  --status-caution-bg: #2e2209;
+  --status-caution-border: #785a17;
+
+  --status-danger-fg: #fdba74;
+  --status-danger-bg: #2f1b0e;
+  --status-danger-border: #7c3d18;
+
+  --status-critical-fg: #fca5a5;
+  --status-critical-bg: #311214;
+  --status-critical-border: #7f1d1d;
+
+  --status-offline-fg: #d1d5db;
+  --status-offline-bg: #24292e;
+  --status-offline-border: #4b5563;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-transition {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-transition,
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}

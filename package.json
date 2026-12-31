@@ -1,0 +1,40 @@
+{
+  "name": "jaldrishti",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JalDrishti (Sense. Predict. Act.) — Aquaculture & aquaponics water quality monitoring monorepo",
+  "workspaces": [
+    "apps/web",
+    "apps/simulator",
+    "packages/core"
+  ],
+  "scripts": {
+    "build": "npm run build -w @jaldrishti/core && npm run build -w @jaldrishti/web && npm run build -w @jaldrishti/simulator",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build -w @jaldrishti/core && npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rules": "firebase emulators:exec --only database,firestore \"vitest run firebase/tests/rules.test.ts\"",
+    "dev:stack": "node firebase/scripts/dev-stack.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "firebase-admin": "^13.4.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "vitest": "^2.1.8"
+  }
+}

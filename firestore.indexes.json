@@ -1,0 +1,10 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "telemetry_days",
+      "fieldPath": "points",
+      "indexes": []
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "description": "Cross-language chemistry parity vectors computed directly from CONTRACT section 7 formulas.",
+  "formula_source": "CONTRACT.md section 7 (Ebeling et al. 2006; Emerson et al. 1975)",
+  "tolerance": 1e-9,
+  "f_nh3_vectors": [
+    {
+      "label": "25C, pH 7.0",
+      "temp_c": 25,
+      "ph": 7.0,
+      "expected_pka": 9.246376545363074,
+      "expected_f_nh3": 0.00563855384336188
+    },
+    {
+      "label": "30C, pH 8.0",
+      "temp_c": 30,
+      "ph": 8.0,
+      "expected_pka": 9.095358954313047,
+      "expected_f_nh3": 0.07431940204910682
+    },
+    {
+      "label": "30C, pH 8.5",
+      "temp_c": 30,
+      "ph": 8.5,
+      "expected_pka": 9.095358954313047,
+      "expected_f_nh3": 0.2024801846215887
+    }
+  ],
+  "tan_vectors": [
+    {
+      "label": "20g feed, 40% protein, 500L tank",
+      "feed_grams": 20,
+      "protein_pct": 40,
+      "tank_volume_l": 500,
+      "expected_daily_tan_kg": 0.000736,
+      "expected_delta_tan_mg_l": 1.472
+    }
+  ]
+}

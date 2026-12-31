@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return request.auth.token.role;
+    }
+
+    function isReader() {
+      return isSignedIn() && (role() == 'viewer' || role() == 'operator' || role() == 'admin');
+    }
+
+    function isOperator() {
+      return isSignedIn() && (role() == 'operator' || role() == 'admin');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && role() == 'admin';
+    }
+
+    // Deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /species_profiles/{speciesId} {
+      allow read: if isReader();
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /devices/{nodeId} {
+      allow read: if isReader();
+      allow write: if false;
+
+      // Written by service (Admin SDK) only
+      match /telemetry_days/{dayId} {
+        allow read: if isReader();
+        allow write: if false;
+      }
+
+      // Written by service (Admin SDK) only
+      match /action_audit/{auditId} {
+        allow read: if isReader();
+        allow write: if false;
+      }
+
+      match /feed_logs/{logId} {
+        allow read: if isReader();
+        allow create: if isOperator()
+          && request.resource.data.keys().hasAll(['timestamp', 'feed_grams', 'protein_pct', 'tank_volume_l', 'daily_tan_kg_contrib', 'delta_tan_mg_l', 'created_by'])
+          && request.resource.data.feed_grams is number
+          && request.resource.data.feed_grams > 0
+          && request.resource.data.protein_pct is number
+          && request.resource.data.tank_volume_l is number
+          && request.resource.data.tank_volume_l > 0;
+        allow update, delete: if false;
+      }
+
+      match /alerts/{alertId} {
+        allow read: if isReader();
+        allow create, delete: if false;
+        allow update: if isOperator()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acknowledged', 'acknowledged_at'])
+          && request.resource.data.acknowledged is bool;
+      }
+
+      match /pilot_validations/{valId} {
+        allow read: if isReader();
+        allow create: if isOperator();
+        allow update, delete: if false;
+      }
+
+      match /calibrations/{calId} {
+        allow read: if isReader();
+        allow create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+  }
+}

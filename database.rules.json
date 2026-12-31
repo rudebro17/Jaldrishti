@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      "$nodeId": {
+        ".read": "auth != null && (auth.token.role == 'viewer' || auth.token.role == 'operator' || auth.token.role == 'admin' || (auth.token.role == 'device' && auth.token.node_id == $nodeId))",
+        "meta": {
+          ".write": "auth != null && auth.token.role == 'admin'",
+          ".validate": "newData.hasChildren(['name', 'mode', 'tank_volume_l', 'active_species', 'data_source']) && (newData.child('mode').val() == 'tank' || newData.child('mode').val() == 'river')"
+        },
+        "status": {
+          ".write": "auth != null && auth.token.role == 'device' && auth.token.node_id == $nodeId",
+          ".validate": "newData.hasChildren(['last_heartbeat_ms', 'firmware_mode', 'fw_version', 'config_version']) && newData.child('last_heartbeat_ms').isNumber() && (newData.child('firmware_mode').val() == 'ONLINE_AUTO' || newData.child('firmware_mode').val() == 'MANUAL' || newData.child('firmware_mode').val() == 'LOCAL_FAILSAFE')"
+        },
+        "live_sensors": {
+          ".write": "auth != null && auth.token.role == 'device' && auth.token.node_id == $nodeId",
+          ".validate": "newData.hasChildren(['updated_at_ms', 'source']) && newData.child('updated_at_ms').isNumber() && (newData.child('source').val() == 'real' || newData.child('source').val() == 'simulated')"
+        },
+        "relay_state": {
+          ".write": "auth != null && auth.token.role == 'device' && auth.token.node_id == $nodeId",
+          ".validate": "newData.hasChildren(['relays', 'reason', 'changed_at_ms'])"
+        },
+        "control": {
+          ".write": "auth != null && (auth.token.role == 'operator' || auth.token.role == 'admin')",
+          ".validate": "newData.hasChildren(['mode']) && (newData.child('mode').val() == 'AUTO' || newData.child('mode').val() == 'MANUAL')",
+          "manual": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['relays', 'command_id', 'issued_at_ms', 'expires_at_ms']) && newData.child('expires_at_ms').val() >= newData.child('issued_at_ms').val() && (newData.child('expires_at_ms').val() - newData.child('issued_at_ms').val()) <= 600000)"
+          }
+        },
+        "active_config": {
+          ".write": "auth != null && (auth.token.role == 'operator' || auth.token.role == 'admin')",
+          ".validate": "newData.hasChildren(['version', 'species_id', 'thresholds', 'cooldowns', 'schedules'])"
+        },
+        "ml_latest": {
+          ".write": false
+        },
+        "events": {
+          ".write": "auth != null && auth.token.role == 'device' && auth.token.node_id == $nodeId"
+        }
+      }
+    },
+    "sim_control": {
+      "sim_tank": {
+        ".read": "auth != null && (auth.token.role == 'operator' || auth.token.role == 'admin' || (auth.token.role == 'device' && auth.token.node_id == 'sim_tank'))",
+        ".write": "auth != null && auth.token.role == 'operator'",
+        ".validate": "newData.hasChildren(['scenario', 'speed', 'updated_at_ms', 'updated_by']) && newData.child('scenario').isString() && newData.child('speed').isNumber() && newData.child('speed').val() > 0 && newData.child('speed').val() <= 20"
+      }
+    }
+  }
+}
