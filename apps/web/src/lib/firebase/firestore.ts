@@ -1,4 +1,5 @@
 import {
+  addDoc,
   collection,
   doc,
   limit,
@@ -6,21 +7,27 @@ import {
   orderBy,
   query,
   setDoc,
+  updateDoc,
   type Firestore,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { ref, set, type Database } from 'firebase/database';
 import {
+  AlertSchema,
+  AuditEntrySchema,
   calculateDailyTanKg,
   calculateDeltaTanMgL,
   ControlSchema,
   FeedLogSchema,
   SpeciesProfileSchema,
   validateSpeciesProfileBounds,
+  type Alert,
+  type AuditEntry,
   type Control,
   type FeedLog,
   type SpeciesProfile,
 } from '@jaldrishti/core';
+import type { CalibrationEntry, ValidationEntry } from '../validation.js';
 
 export function subscribeSpeciesProfiles(
   firestore: Firestore,
@@ -96,11 +103,6 @@ export interface LogFeedParams {
   currentControl?: Control | null;
 }
 
-/**
- * Idempotently logs a feed event using commandId as the Firestore document ID
- * so retries/double-clicks cannot duplicate. When actuate=true ("Log and protect"),
- * also writes control.feed with the same commandId.
- */
 export async function logFeedEvent(
   firestore: Firestore,
   rtdb: Database | null,
@@ -146,4 +148,145 @@ export async function logFeedEvent(
   }
 
   return entry;
+}
+
+export interface AlertRecord extends Alert {
+  id: string;
+}
+
+export interface AuditRecord extends AuditEntry {
+  id: string;
+}
+
+export function subscribeAlerts(
+  firestore: Firestore,
+  nodeId: string,
+  onData: (alerts: AlertRecord[]) => void,
+  onError: (err: Error) => void,
+  maxCount = 50,
+): Unsubscribe {
+  const q = query(
+    collection(firestore, `devices/${nodeId}/alerts`),
+    orderBy('timestamp', 'desc'),
+    limit(maxCount),
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: AlertRecord[] = [];
+      for (const d of snapshot.docs) {
+        const parsed = AlertSchema.safeParse(d.data());
+        if (parsed.success) {
+          list.push({ id: d.id, ...parsed.data });
+        }
+      }
+      onData(list);
+    },
+    (err) => onError(err),
+  );
+}
+
+export async function acknowledgeAlert(
+  firestore: Firestore,
+  nodeId: string,
+  alertId: string,
+): Promise<void> {
+  await updateDoc(doc(firestore, `devices/${nodeId}/alerts`, alertId), {
+    acknowledged: true,
+    acknowledged_at: Date.now(),
+  });
+}
+
+export function subscribeActionAudit(
+  firestore: Firestore,
+  nodeId: string,
+  onData: (entries: AuditRecord[]) => void,
+  onError: (err: Error) => void,
+  maxCount = 100,
+): Unsubscribe {
+  const q = query(
+    collection(firestore, `devices/${nodeId}/action_audit`),
+    orderBy('timestamp', 'desc'),
+    limit(maxCount),
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: AuditRecord[] = [];
+      for (const d of snapshot.docs) {
+        const parsed = AuditEntrySchema.safeParse(d.data());
+        if (parsed.success) {
+          list.push({ id: d.id, ...parsed.data });
+        }
+      }
+      onData(list);
+    },
+    (err) => onError(err),
+  );
+}
+
+export function subscribePilotValidations(
+  firestore: Firestore,
+  nodeId: string,
+  onData: (entries: ValidationEntry[]) => void,
+  onError: (err: Error) => void,
+  maxCount = 100,
+): Unsubscribe {
+  const q = query(
+    collection(firestore, `devices/${nodeId}/pilot_validations`),
+    orderBy('timestamp', 'desc'),
+    limit(maxCount),
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<ValidationEntry, 'id'>),
+      }));
+      onData(list);
+    },
+    (err) => onError(err),
+  );
+}
+
+export async function savePilotValidation(
+  firestore: Firestore,
+  nodeId: string,
+  entry: Omit<ValidationEntry, 'id'>,
+): Promise<void> {
+  await addDoc(collection(firestore, `devices/${nodeId}/pilot_validations`), entry);
+}
+
+export function subscribeCalibrations(
+  firestore: Firestore,
+  nodeId: string,
+  onData: (entries: CalibrationEntry[]) => void,
+  onError: (err: Error) => void,
+  maxCount = 100,
+): Unsubscribe {
+  const q = query(
+    collection(firestore, `devices/${nodeId}/calibrations`),
+    orderBy('timestamp', 'desc'),
+    limit(maxCount),
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<CalibrationEntry, 'id'>),
+      }));
+      onData(list);
+    },
+    (err) => onError(err),
+  );
+}
+
+export async function saveCalibration(
+  firestore: Firestore,
+  nodeId: string,
+  entry: Omit<CalibrationEntry, 'id'>,
+): Promise<void> {
+  await addDoc(collection(firestore, `devices/${nodeId}/calibrations`), entry);
 }

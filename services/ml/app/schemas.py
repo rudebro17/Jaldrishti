@@ -120,6 +120,7 @@ class TickNodeSummary(BaseModel):
     telemetry_appended: bool = False
     telemetry_skipped_reason: Optional[str] = None
     ml_updated: bool = False
+    alerts_created: int = 0
 
 
 class TickResponse(BaseModel):

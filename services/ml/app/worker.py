@@ -1,8 +1,10 @@
 import logging
 from datetime import datetime, timezone
-from typing import Any, Optional, Protocol
+from typing import Any, Callable, Optional, Protocol
+from .alerts import DEDUP_WINDOW_MS, process_node_alerts
 from .inference import run_ml_inference
 from .model_loader import LoadedModelBundle
+from .notifier import dispatch_alert_notifications
 from .physics import compute_physics_baseline
 from .schemas import PredictRequest, PredictSensors, PredictThresholds, TelemetryPoint, TickNodeSummary
 
@@ -19,6 +21,8 @@ class RepoProtocol(Protocol):
     def migrate_event_to_audit(self, node_id: str, event_id: str, audit_doc: dict[str, Any]) -> None: ...
     def append_telemetry_point_tx(self, node_id: str, day_key: str, point: dict[str, Any]) -> bool: ...
     def get_recent_feed_24h(self, node_id: str, since_ms: int) -> tuple[float, float]: ...
+    def get_recent_alerts(self, node_id: str, since_ms: int) -> list[dict[str, Any]]: ...
+    def create_alert(self, node_id: str, alert_doc: dict[str, Any]) -> None: ...
 
 
 def utc_day_key(epoch_ms: int) -> str:
@@ -56,6 +60,7 @@ def run_tick(
     now_ms: int,
     model_version: str = "physics-v1",
     bundle: Optional[LoadedModelBundle] = None,
+    notify_fn: Callable[[str], list[str]] = dispatch_alert_notifications,
 ) -> list[TickNodeSummary]:
     summaries: list[TickNodeSummary] = []
     node_ids = repo.list_node_ids()
@@ -85,13 +90,22 @@ def run_tick(
 
         hb_ms = status.get("last_heartbeat_ms")
         sensor_ms = live.get("updated_at_ms")
-        if not isinstance(hb_ms, (int, float)) or not isinstance(sensor_ms, (int, float)):
-            summary.telemetry_skipped_reason = "missing_telemetry"
-            summaries.append(summary)
-            continue
+        missing_telemetry = not isinstance(hb_ms, (int, float)) or not isinstance(sensor_ms, (int, float))
+        is_stale = missing_telemetry or (now_ms - int(hb_ms)) > STALE_THRESHOLD_MS or (now_ms - int(sensor_ms)) > STALE_THRESHOLD_MS
 
-        if (now_ms - int(hb_ms)) > STALE_THRESHOLD_MS or (now_ms - int(sensor_ms)) > STALE_THRESHOLD_MS:
-            summary.telemetry_skipped_reason = "stale_device"
+        if is_stale:
+            summary.telemetry_skipped_reason = "missing_telemetry" if missing_telemetry else "stale_device"
+            recent_alerts = repo.get_recent_alerts(node_id, now_ms - DEDUP_WINDOW_MS)
+            summary.alerts_created = process_node_alerts(
+                node_id,
+                node_data,
+                None,
+                recent_alerts,
+                repo.create_alert,
+                now_ms,
+                is_stale=True,
+                notify_fn=notify_fn,
+            )
             summaries.append(summary)
             continue
 
@@ -150,6 +164,18 @@ def run_tick(
         summary.telemetry_appended = appended
         if not appended:
             summary.telemetry_skipped_reason = "already_logged_bucket"
+
+        recent_alerts = repo.get_recent_alerts(node_id, now_ms - DEDUP_WINDOW_MS)
+        summary.alerts_created = process_node_alerts(
+            node_id,
+            node_data,
+            ml_latest,
+            recent_alerts,
+            repo.create_alert,
+            now_ms,
+            is_stale=False,
+            notify_fn=notify_fn,
+        )
 
         summaries.append(summary)
         logger.info(

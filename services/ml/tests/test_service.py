@@ -28,6 +28,7 @@ class FakeRepo:
         self.deleted_events: list[tuple[str, str]] = []
         self.telemetry_days: dict[str, dict[str, list[dict[str, Any]]]] = {}
         self.feed_24h: tuple[float, float] = (20.0, 40.0)
+        self.alerts: dict[str, list[dict[str, Any]]] = {}
 
     def list_node_ids(self) -> list[str]:
         if self.raise_on_list:
@@ -59,6 +60,12 @@ class FakeRepo:
 
     def get_recent_feed_24h(self, node_id: str, since_ms: int) -> tuple[float, float]:
         return self.feed_24h
+
+    def get_recent_alerts(self, node_id: str, since_ms: int) -> list[dict[str, Any]]:
+        return [a for a in self.alerts.get(node_id, []) if int(a.get("timestamp", 0)) >= since_ms]
+
+    def create_alert(self, node_id: str, alert_doc: dict[str, Any]) -> None:
+        self.alerts.setdefault(node_id, []).append(alert_doc)
 
 
 @pytest.fixture(autouse=True)

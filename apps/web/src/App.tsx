@@ -10,16 +10,23 @@ import {
 import { DashboardPage } from './routes/DashboardPage.js';
 import { ControlPage } from './routes/ControlPage.js';
 import { FeedPage } from './routes/FeedPage.js';
+import { AlertsPage } from './routes/AlertsPage.js';
+import { ValidationPage } from './routes/ValidationPage.js';
+import { RiverPage } from './routes/RiverPage.js';
 import { UnbuiltRoutePage } from './routes/UnbuiltRoutePage.js';
+import { Toast } from './components/kit/Toast.js';
+import { playAlertSiren, showBrowserNotification } from './lib/sound.js';
 import { KitPage } from './routes/KitPage.js';
 import { LoginPage } from './routes/LoginPage.js';
 import {
   deriveSpeciesSyncState,
+  useAlertsAndAudit,
   useDeviceStatus,
   useFeedLogs,
   useNode,
   useRelays,
   useSensors,
+  useValidationAndCalibration,
   type NodeId,
 } from './hooks/index.js';
 import {
@@ -48,6 +55,8 @@ export const AppRoutes: React.FC = () => {
   const [speciesList, setSpeciesList] = useState<ReadonlyArray<SpeciesProfile>>(SEEDED_SPECIES);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [soundMuted, setSoundMuted] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
+  const [dismissedToastId, setDismissedToastId] = useState<string | null>(null);
 
   const [pendingTargetSpecies, setPendingTargetSpecies] = useState<SpeciesProfile | null>(null);
   const [savingSpecies, setSavingSpecies] = useState(false);
@@ -71,6 +80,34 @@ export const AppRoutes: React.FC = () => {
     firestore,
     nodeId,
   );
+  const {
+    alerts,
+    audit,
+    unreadCount,
+    loading: alertsLoading,
+    error: alertsError,
+  } = useAlertsAndAudit(firestore, nodeId);
+  const {
+    validations,
+    calibrations,
+    loading: valLoading,
+    error: valError,
+  } = useValidationAndCalibration(firestore, nodeId);
+
+  const nodeMode: 'tank' | 'river' =
+    meta?.mode ?? (nodeId === 'river_demo' ? 'river' : 'tank');
+
+  const latestUnreadAlert = alerts.find((a) => !a.acknowledged && a.id !== dismissedToastId) ?? null;
+
+  useEffect(() => {
+    if (!latestUnreadAlert) return;
+    if (latestUnreadAlert.severity === 'danger' || latestUnreadAlert.severity === 'critical') {
+      if (soundEnabled && !soundMuted) {
+        playAlertSiren(false);
+      }
+      showBrowserNotification(`JalDrishti (${nodeId})`, latestUnreadAlert.message);
+    }
+  }, [latestUnreadAlert, nodeId, soundEnabled, soundMuted]);
 
   const syncState = deriveSpeciesSyncState(pendingVersion, status?.config_version);
 
@@ -143,14 +180,25 @@ export const AppRoutes: React.FC = () => {
       deviceStatus={status}
       health={health}
       nowMs={nowMs}
+      nodeMode={nodeMode}
       userRole={session?.role ?? null}
       isSignedIn={Boolean(session)}
       theme={theme}
       onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       soundMuted={soundMuted}
       onToggleSound={() => setSoundMuted((prev) => !prev)}
-      unreadAlerts={0}
+      unreadAlerts={unreadCount}
     >
+      {latestUnreadAlert && (
+        <div className="mb-4">
+          <Toast
+            tone={latestUnreadAlert.severity === 'caution' ? 'caution' : 'critical'}
+            title={`${latestUnreadAlert.parameter} (${latestUnreadAlert.severity})`}
+            message={latestUnreadAlert.message}
+            onDismiss={() => setDismissedToastId(latestUnreadAlert.id)}
+          />
+        </div>
+      )}
       <Routes>
         <Route
           path="/"
@@ -227,18 +275,38 @@ export const AppRoutes: React.FC = () => {
         <Route
           path="/validation"
           element={
-            <UnbuiltRoutePage
-              title="Pilot Validation & Calibration"
-              description="Not built yet. Drop-kit TAN validation and probe calibration logs will be wired here in a later stage."
+            <ValidationPage
+              nodeId={nodeId}
+              firestore={firestore}
+              userRole={session?.role ?? null}
+              userEmail={session?.user.email ?? null}
+              sensors={sensors}
+              ml={ml}
+              feedLogs={feedLogs}
+              validations={validations}
+              calibrations={calibrations}
+              loading={valLoading}
+              error={valError}
+              isDeviceOffline={health.isOffline}
+              nowMs={nowMs}
             />
           }
         />
         <Route
           path="/alerts"
           element={
-            <UnbuiltRoutePage
-              title="Alerts & Action Audit"
-              description="Not built yet. Alert feed, acknowledgement, and relay audit trail will be wired here in a later stage."
+            <AlertsPage
+              nodeId={nodeId}
+              firestore={firestore}
+              userRole={session?.role ?? null}
+              alerts={alerts}
+              audit={audit}
+              loading={alertsLoading}
+              error={alertsError}
+              soundEnabled={soundEnabled}
+              soundMuted={soundMuted}
+              onEnableSound={() => setSoundEnabled(true)}
+              onToggleMute={() => setSoundMuted((p) => !p)}
             />
           }
         />
@@ -251,15 +319,7 @@ export const AppRoutes: React.FC = () => {
             />
           }
         />
-        <Route
-          path="/river"
-          element={
-            <UnbuiltRoutePage
-              title="River Mode Preview"
-              description="Not built yet. Upstream/downstream river monitoring stations will be wired here in a later stage."
-            />
-          }
-        />
+        <Route path="/river" element={<RiverPage />} />
         {import.meta.env.DEV && <Route path="/_kit" element={<KitPage />} />}
         <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

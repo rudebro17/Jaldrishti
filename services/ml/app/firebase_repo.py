@@ -95,3 +95,11 @@ class FirebaseRepo:
             if "protein_pct" in item:
                 protein_pct = float(item["protein_pct"])
         return total_g, protein_pct
+
+    def get_recent_alerts(self, node_id: str, since_ms: int) -> list[dict[str, Any]]:
+        col = self._fs.collection(f"devices/{node_id}/alerts")
+        docs = col.where("timestamp", ">=", since_ms).stream()
+        return [d.to_dict() or {} for d in docs]
+
+    def create_alert(self, node_id: str, alert_doc: dict[str, Any]) -> None:
+        self._fs.collection(f"devices/{node_id}/alerts").add(alert_doc)

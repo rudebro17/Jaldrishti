@@ -56,6 +56,7 @@ export interface AppShellProps {
   deviceStatus?: DeviceStatus | null;
   health?: DeviceHealthSummary;
   nowMs?: number;
+  nodeMode?: 'tank' | 'river';
   userRole?: UserRole | null;
   isSignedIn?: boolean;
   theme: 'light' | 'dark';
@@ -93,6 +94,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   deviceStatus = null,
   health: healthProp,
   nowMs,
+  nodeMode = 'tank',
   userRole = null,
   isSignedIn = false,
   theme,
@@ -219,7 +221,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           aria-label="Primary navigation"
           className="hidden md:flex w-56 shrink-0 flex-col gap-1 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
         >
-          {PRIMARY_NAV.map(({ to, label, Icon }) => (
+          {PRIMARY_NAV.filter((item) =>
+            nodeMode === 'river' ? item.to !== '/control' && item.to !== '/feed' : true,
+          ).map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -260,7 +264,9 @@ export const AppShell: React.FC<AppShellProps> = ({
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 flex md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]"
       >
-        {MOBILE_NAV.map(({ to, shortLabel, Icon }) => (
+        {MOBILE_NAV.filter((item) =>
+          nodeMode === 'river' ? item.to !== '/control' && item.to !== '/feed' : true,
+        ).map(({ to, shortLabel, Icon }) => (
           <NavLink
             key={to}
             to={to}

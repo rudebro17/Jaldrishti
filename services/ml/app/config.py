@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     tick_secret: str = ""
     rate_limit_per_min: int = 60
 
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    whatsapp_webhook_url: str = ""
+
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
 
