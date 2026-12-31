@@ -103,3 +103,25 @@ class FirebaseRepo:
 
     def create_alert(self, node_id: str, alert_doc: dict[str, Any]) -> None:
         self._fs.collection(f"devices/{node_id}/alerts").add(alert_doc)
+
+    def get_recent_audit_entries(self, node_id: str, limit_n: int = 3) -> list[dict[str, Any]]:
+        col = self._fs.collection(f"devices/{node_id}/action_audit")
+        docs = col.order_by("timestamp", direction=firestore.Query.DESCENDING).limit(limit_n).stream()
+        return [d.to_dict() or {} for d in docs]
+
+    def get_latest_feed_timestamp_ms(self, node_id: str) -> Optional[int]:
+        col = self._fs.collection(f"devices/{node_id}/feed_logs")
+        docs = col.order_by("timestamp", direction=firestore.Query.DESCENDING).limit(1).stream()
+        for d in docs:
+            ts = (d.to_dict() or {}).get("timestamp")
+            if isinstance(ts, (int, float)):
+                return int(ts)
+        return None
+
+    def get_telemetry_day_points(self, node_id: str, day_key: str) -> list[dict[str, Any]]:
+        snap = self._fs.document(f"devices/{node_id}/telemetry_days/{day_key}").get()
+        if not snap.exists:
+            return []
+        data = snap.to_dict() or {}
+        pts = data.get("points")
+        return list(pts) if isinstance(pts, list) else []

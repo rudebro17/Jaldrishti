@@ -127,3 +127,20 @@ class TickResponse(BaseModel):
     status: Literal["ok"]
     tick_ms: int
     nodes: list[TickNodeSummary]
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class ChatRequest(BaseModel):
+    node_id: str = Field(min_length=1)
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=10)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    used_context: dict
+    emergency: bool

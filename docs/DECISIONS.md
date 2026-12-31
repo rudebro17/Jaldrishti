@@ -23,7 +23,7 @@ Record every future schema or architecture change here before editing code.
 | D16 | ADOPTED | Auth custom claims roles (`viewer`, `operator`, `admin`, `device`); deny by default.             |
 | D17 | ADOPTED | FastAPI `/api/v1` endpoints, error envelope, and server-side `/chat` proxy with no browser key.  |
 | D18 | OPEN    | Pending confirmation: exact hardware sensor order/scaling in bench array `[28.4, 62, 7.1, 450]`. |
-| D19 | OPEN    | Pending confirmation: LLM provider choice (Groq vs xAI Grok) and external alert webhook channel. |
+| D19 | ADOPTED | LLM provider set to Groq OpenAI-compatible API (`openai/gpt-oss-120b`); external alert channel set to Telegram Bot API (optional WhatsApp webhook). |
 | D20 | ADOPTED | UI requires loading, empty, error, and stale states; never show success before confirmation.     |
 | D21 | ADOPTED | Stage 2 web UI uses Tailwind CSS v4 + custom CSS variable tokens (light/dark, WCAG AA >=4.5:1), Space Grotesk + Noto Sans/Devanagari fonts, 150 ms transitions with reduced-motion support, and zero external component libraries. |
 | D22 | ADOPTED | Added RTDB path `sim_control/sim_tank` (operator writes only) so the web app selects simulator scenario/speed without granting write access to `devices/sim_tank/live_sensors` or `status`. |

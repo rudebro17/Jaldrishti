@@ -2,11 +2,14 @@ import time
 from functools import lru_cache
 from fastapi import APIRouter, Depends
 from .auth import ApiError, verify_id_token_claims, verify_tick_secret
+from .chat import handle_chat
 from .config import get_settings
 from .firebase_repo import FirebaseRepo
 from .inference import run_ml_inference
 from .model_loader import LoadedModelBundle, load_rf_bundle
 from .schemas import (
+    ChatRequest,
+    ChatResponse,
     HealthResponse,
     MlLatest,
     ModelInfoResponse,
@@ -72,6 +75,16 @@ def predict(
 ) -> MlLatest:
     now_ms = int(time.time() * 1000)
     return run_ml_inference(payload, now_ms, bundle)
+
+
+@router.post("/chat", response_model=ChatResponse)
+def chat(
+    payload: ChatRequest,
+    _claims: dict = Depends(verify_id_token_claims),
+    repo: RepoProtocol = Depends(get_repo),
+) -> ChatResponse:
+    now_ms = int(time.time() * 1000)
+    return handle_chat(payload, repo, now_ms)
 
 
 @router.post("/internal/tick", response_model=TickResponse)

@@ -13,6 +13,7 @@ import { FeedPage } from './routes/FeedPage.js';
 import { AlertsPage } from './routes/AlertsPage.js';
 import { ValidationPage } from './routes/ValidationPage.js';
 import { RiverPage } from './routes/RiverPage.js';
+import { AssistantPage } from './routes/AssistantPage.js';
 import { UnbuiltRoutePage } from './routes/UnbuiltRoutePage.js';
 import { Toast } from './components/kit/Toast.js';
 import { playAlertSiren, showBrowserNotification } from './lib/sound.js';
@@ -313,9 +314,13 @@ export const AppRoutes: React.FC = () => {
         <Route
           path="/assistant"
           element={
-            <UnbuiltRoutePage
-              title="JalDrishti Sahayak"
-              description="Not built yet. Tank-specific AI assistant (English, Hindi, Hinglish) will be wired here in a later stage."
+            <AssistantPage
+              nodeId={nodeId}
+              apiBaseUrl={
+                (import.meta.env.VITE_ML_API_BASE_URL as string | undefined) ??
+                'http://localhost:8000/api/v1'
+              }
+              getIdToken={session ? () => session.user.getIdToken() : null}
             />
           }
         />

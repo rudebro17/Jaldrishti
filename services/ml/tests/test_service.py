@@ -67,6 +67,15 @@ class FakeRepo:
     def create_alert(self, node_id: str, alert_doc: dict[str, Any]) -> None:
         self.alerts.setdefault(node_id, []).append(alert_doc)
 
+    def get_recent_audit_entries(self, node_id: str, limit_n: int = 3) -> list[dict[str, Any]]:
+        return list(self.audit_docs.get(node_id, {}).values())[:limit_n]
+
+    def get_latest_feed_timestamp_ms(self, node_id: str) -> int | None:
+        return None
+
+    def get_telemetry_day_points(self, node_id: str, day_key: str) -> list[dict[str, Any]]:
+        return self.telemetry_days.get(node_id, {}).get(day_key, [])
+
 
 @pytest.fixture(autouse=True)
 def _env_setup(monkeypatch: pytest.MonkeyPatch):

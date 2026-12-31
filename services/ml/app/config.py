@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     telegram_chat_id: str = ""
     whatsapp_webhook_url: str = ""
 
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: str = ""
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_timeout_s: float = 10.0
+
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
 

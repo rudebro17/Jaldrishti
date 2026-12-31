@@ -110,3 +110,60 @@ export async function requestPrediction(
     globalThis.clearTimeout(timer);
   }
 }
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatApiRequest {
+  node_id: string;
+  message: string;
+  history: ChatTurn[];
+}
+
+export interface ChatApiResponse {
+  reply: string;
+  used_context: Record<string, unknown>;
+  emergency: boolean;
+}
+
+export async function requestChat(
+  baseUrl: string,
+  idToken: string,
+  payload: ChatApiRequest,
+  timeoutMs = 12_000,
+): Promise<ChatApiResponse> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/$/, '')}/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({
+        ...payload,
+        history: payload.history.slice(-10),
+      }),
+      signal: controller.signal,
+    });
+
+    if (res.status === 429) {
+      throw new Error('Rate limit reached. Please wait a minute before sending another message.');
+    }
+    if (!res.ok) {
+      throw new Error(`Assistant request failed (HTTP ${res.status})`);
+    }
+    return (await res.json()) as ChatApiResponse;
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('Assistant timed out. Please try again.');
+    }
+    throw err;
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
